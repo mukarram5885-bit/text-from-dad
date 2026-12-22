@@ -1,38 +1,35 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const DEFAULT_OUTPUT_PATH = "/output/entry.txt";
-const MAX_CHARS = 160;
+/** The dad text reply: a single line of at most 160 UTF-8 characters. */
+const ENTRY_TEXT = "Show me the math on one page. If it takes two, it is not a plan, it is a feeling.";
+const DEFAULT_OUTPUT = "/output/entry.txt";
+const LIMIT = 160;
 
-const DAD_TEXT: string =
-  "Show me the math on one page. If it takes two, it is not a plan, it is a feeling.";
-
-function validateEntry(text: string): string {
-  if (text.trim().length === 0) {
-    throw new Error("Entry text must not be empty or whitespace-only.");
+function checkLine(value: string): string {
+  if (value.trim().length === 0) {
+    throw new Error("Entry text is empty or only whitespace.");
   }
-  if (/[\r\n]/.test(text)) {
-    throw new Error("Entry text must be a single line.");
+  if (/\r|\n/.test(value)) {
+    throw new Error("Entry text is not a single line.");
   }
-  if (/[\u0000-\u001f\u007f]/.test(text)) {
-    throw new Error("Entry text must not contain control characters.");
+  if (/[\u0000-\u001f\u007f]/.test(value)) {
+    throw new Error("Entry text contains a control character.");
   }
-  if (text !== text.trim()) {
-    throw new Error("Entry text must not start or end with whitespace.");
+  if (value !== value.trim()) {
+    throw new Error("Entry text has leading or trailing whitespace.");
   }
-  const charCount = Array.from(text).length;
-  if (charCount > MAX_CHARS) {
-    throw new Error(`Entry text exceeds ${MAX_CHARS} characters (${charCount}).`);
+  const length = Array.from(value).length;
+  if (length > LIMIT) {
+    throw new Error(`Entry text is too long: ${length} characters, limit ${LIMIT}.`);
   }
-  return text;
+  return value;
 }
 
-function writeEntry(outputPath: string, text: string): void {
-  mkdirSync(dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, text, { encoding: "utf8" });
+function save(path: string, value: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, value, "utf8");
 }
 
-const outputPath: string = process.argv[2] ?? DEFAULT_OUTPUT_PATH;
-const entry: string = validateEntry(DAD_TEXT);
-
-writeEntry(outputPath, entry);
+const target = process.argv[2] ?? DEFAULT_OUTPUT;
+save(target, checkLine(ENTRY_TEXT));
