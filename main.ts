@@ -32,4 +32,5 @@ function save(path: string, value: string): void {
 }
 
 const target = process.argv[2] ?? DEFAULT_OUTPUT;
-save(target, checkLine(ENTRY_TEXT));
+const reply = checkLine(ENTRY_TEXT);
+save(target, reply);
