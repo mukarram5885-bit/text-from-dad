@@ -6,6 +6,10 @@
 
 A minimal, deterministic TypeScript program that writes a single punchy dad text reply (<= 160 UTF-8 characters) to `/output/entry.txt`.
 
+## Entry
+
+> Show me the math on one page. If it takes two, it is not a plan, it is a feeling.
+
 ## Run it
 
 ```sh
@@ -17,6 +21,8 @@ For local verification without writing to `/output/entry.txt`, pass an explicit 
 ```sh
 node main.ts ./entry.txt
 ```
+
+The program validates that the entry is a single non-empty line of at most 160 characters before it writes the file.
 
 ---
 

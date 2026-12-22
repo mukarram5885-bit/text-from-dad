@@ -5,7 +5,7 @@ const DEFAULT_OUTPUT_PATH = "/output/entry.txt";
 const MAX_CHARS = 160;
 
 const DAD_TEXT: string =
-  "Do not apologize yet. Send a clear picture of the damage, the store receipt, and the exact online video that convinced you this repair would take ten minutes.";
+  "Show me the math on one page. If it takes two, it is not a plan, it is a feeling.";
 
 function validateEntry(text: string): string {
   if (text.trim().length === 0) {
@@ -14,15 +14,25 @@ function validateEntry(text: string): string {
   if (/[\r\n]/.test(text)) {
     throw new Error("Entry text must be a single line.");
   }
-  const charCount = [...text].length;
+  if (/[\u0000-\u001f\u007f]/.test(text)) {
+    throw new Error("Entry text must not contain control characters.");
+  }
+  if (text !== text.trim()) {
+    throw new Error("Entry text must not start or end with whitespace.");
+  }
+  const charCount = Array.from(text).length;
   if (charCount > MAX_CHARS) {
     throw new Error(`Entry text exceeds ${MAX_CHARS} characters (${charCount}).`);
   }
   return text;
 }
 
+function writeEntry(outputPath: string, text: string): void {
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, text, { encoding: "utf8" });
+}
+
 const outputPath: string = process.argv[2] ?? DEFAULT_OUTPUT_PATH;
 const entry: string = validateEntry(DAD_TEXT);
 
-mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, entry, { encoding: "utf8" });
+writeEntry(outputPath, entry);
